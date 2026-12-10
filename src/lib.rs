@@ -10,7 +10,7 @@ use std::{
     ops::Deref,
     os::unix::{
         fs::{FileTypeExt, MetadataExt},
-        io::{AsRawFd, FromRawFd},
+        io::{AsFd, AsRawFd, BorrowedFd, FromRawFd, RawFd},
     },
     path::{Path, PathBuf},
 };
@@ -39,6 +39,20 @@ impl<Direction> Deref for Lines<Direction> {
 
     fn deref(&self) -> &Self::Target {
         &self.info
+    }
+}
+
+/// Exposes the line request file descriptor, e.g. to `poll` it for events with a timeout before
+/// calling [Lines::read_event]. The lines are released when [Lines] is dropped.
+impl<Direction> AsFd for Lines<Direction> {
+    fn as_fd(&self) -> BorrowedFd<'_> {
+        self.file.as_fd()
+    }
+}
+
+impl<Direction> AsRawFd for Lines<Direction> {
+    fn as_raw_fd(&self) -> RawFd {
+        self.file.as_raw_fd()
     }
 }
 
